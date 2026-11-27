@@ -17,12 +17,14 @@ app.use(bodyParser.text({ type: "*/*", limit: payloadLimit}));
 app.use(express.static(path.join(__dirname, "static")));
 app.use("/preview", (req,res,next) => {
 	if (!serveFileDirEnabled || !currentFileDir) {
+		console.log("404","Preview directory not enabled");
 		return res.status(404).send ("Preview directory not enabled");
 	}
 	const requested = req.path.slice(1);
 	const requestedPath = path.resolve (currentFileDir, requested);
 	if (!requestedPath.startsWith(currentFileDir + path.sep) &&
 		requestedPath !== currentFileDir) {
+		console.log("403","Forbidden: path traversal attempt");
 		return res.status(403).send("Forbidden: path traversal attempt");
 	}
 	console.log('>>> /preview hit');
@@ -57,13 +59,15 @@ app.post("/update", (req, res) => {
 		// 🔍 Debug-Log 
 		const payloadPath = path.join(__dirname, "last_payload.json");
 		fs.writeFile(payloadPath, req.body, (err) => {
-			if (err) console.error("❌ Error writing last_payload.json:", err);
+			if (err) console.error("Error writing last_payload.json:", err);
 		});
 		lastContent = data;
+		console.log(data.config.general);
 		if (data.config?.general?.serveFileDir){
 			serveFileDirEnabled = true;
 			if (data.fileDir) {
 				currentFileDir = path.resolve(data.fileDir); // nomalize
+				console.log(currentFileDir);
 			}
 		}
 		else {

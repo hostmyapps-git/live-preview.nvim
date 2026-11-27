@@ -33,6 +33,31 @@ export function appendInlinedScripts(cfg) {
 	});
 }
 
+export function enableDynamicRewrite(root, cfg){
+	if(!cfg.general?.serveFileDir) {
+		return;
+	}
+	if (window._dynamicRewriteEnabled){
+		return
+	}
+	window._dynamicRewriteEnabled=true;
+	const observer = new MutationObserver((mutations) => {
+		for (const mutation of mutations){
+			if (mutation.type !== "childList") {
+				continue;
+			}
+			for (const node of mutation.addedNodes){
+				if (node.nodeType !== Node.ELEMENT_NODE) {
+					continue;
+				}
+				rewriteRelativeUrls(node,cfg);
+			}
+		}
+	});
+	observer.observe(root,{childList:true,subtree:true});
+	window.addEventListener("beforeunload",()=>observer.disconnect());
+}
+
 export function rewriteRelativeUrls(root,cfg){
 	if (!cfg?.general?.serveFileDir) return;
 	const prefix = "/preview/";

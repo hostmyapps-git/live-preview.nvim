@@ -9,7 +9,7 @@ import { renderSvgImgBlocks } from "./svgimg.js";
 import { renderD2 } from "./d2.js";
 import { renderMath } from "./katex.js";
 import { highlightAll } from "./highlight.js";
-import { appendInlinedStyles, appendInlinedScripts, smoothScrollTo, attachSvgDownloadToolbars, rewriteRelativeUrls } from "../utils.js";
+import { appendInlinedStyles, appendInlinedScripts, smoothScrollTo, attachSvgDownloadToolbars, enableDynamicRewrite, rewriteRelativeUrls } from "../utils.js";
 
 export async function postProcessDocument(data, cfg, root) {
 	const format = data?.format || "markdown";
@@ -28,6 +28,7 @@ export async function postProcessDocument(data, cfg, root) {
 		() => renderMath(root),
 		() => highlightAll(),
 		() => rewriteRelativeUrls(root, cfg),
+		() => enableDynamicRewrite(root,cfg),
 		() => attachSvgDownloadToolbars(),
 		() => smoothScrollTo(data),
 	];
