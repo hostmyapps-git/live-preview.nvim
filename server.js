@@ -9,23 +9,42 @@ const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 const payloadLimit = "100mb";
 let lastContent = null;
+let currentFileDir = null; // absolute path of the previewed file folder
+let serveFileDirEnabled = false; // represents config.general.serveFileDir
 
 // Middleware
 app.use(bodyParser.text({ type: "*/*", limit: payloadLimit}));
 app.use(express.static(path.join(__dirname, "static")));
+app.use("/preview", (req,res,next) => {
+	if (!serveFileDirEnabled || !currentFileDir) {
+		return res.status(404).send ("Preview directory not enabled");
+	}
+	const requested = req.path.slice(1);
+	const requestedPath = path.resolve (currentFileDir, requested);
+	if (!requestedPath.startsWith(currentFileDir + path.sep) &&
+		requestedPath !== currentFileDir) {
+		return res.status(403).send("Forbidden: path traversal attempt");
+	}
+	console.log('>>> /preview hit');
+	console.log('serveFileDirEnabled:', serveFileDirEnabled);
+	console.log('currentFileDir:', currentFileDir);
+	console.log('requested:', requested);
+	console.log('resolved path:', requestedPath);
+	express.static(currentFileDir)(req,res,next);
+});
 app.use((err, req, res, next) => {
 	const fs = require("fs");
 	const path = require("path");
 	const logPath = path.join(__dirname, "server_error.log");
 	// catch typical bodyparser errors
 	if (err.type === "entity.too.large" || err.status === 413) {
-		const msg = `[${new Date().toISOString()}] ⚠️ Payload to large (${req.headers["content-length"] || "?"} Bytes), only ${payloadLimit} allowed.\n`;
+		const msg = `[${new Date().toISOString()}] Payload to large (${req.headers["content-length"] || "?"} Bytes), only ${payloadLimit} allowed.\n`;
 		fs.appendFileSync(logPath, msg);
 		console.error(msg.trim());
 		return res.status(413).send("Payload Too Large");
 	}
 	// general fallback
-	const msg = `[${new Date().toISOString()}] ❌ unexpected server error: ${err.message}\n`;
+	const msg = `[${new Date().toISOString()}] unexpected server error: ${err.message}\n`;
 	fs.appendFileSync(logPath, msg);
 	console.error(msg.trim());
 	res.status(500).send("Internal Server Error");
@@ -41,7 +60,16 @@ app.post("/update", (req, res) => {
 			if (err) console.error("❌ Error writing last_payload.json:", err);
 		});
 		lastContent = data;
-
+		if (data.config?.general?.serveFileDir){
+			serveFileDirEnabled = true;
+			if (data.fileDir) {
+				currentFileDir = path.resolve(data.fileDir); // nomalize
+			}
+		}
+		else {
+			serveFileDirEnabled = false;
+			currentFileDir = null;
+		}
 		wss.clients.forEach((client) => {
 			if (client.readyState === WebSocket.OPEN) {
 				client.send(JSON.stringify(data));

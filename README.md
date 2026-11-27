@@ -30,6 +30,7 @@ vim.g.live_preview_options = {
 		autoscroll = true,
 		width = "100%",
 		defaultAppearance = "light", -- light | dark
+        serveFilesDir = true -- true | false in order to enable or disable serving files from the current buffers pwd
 	},
 	libraries = {
         -- { name = "your script name",  path = "path to your script" },

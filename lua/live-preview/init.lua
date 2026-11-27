@@ -223,8 +223,20 @@ local function buildMessage(bufnr, opts)
 		cursor = {row, row}, -- only row is required for scrolling
 		context_lines =context,
 	}
+	local file = vim.api.nvim_buf_get_name(bufnr)
+	if file and file ~= "" then
+		local dir = vim.fn.fnamemodify(file,":h")
+		payload.fileDir = dir
+	end
 	if opts.init then
 		payload.config = enrichConfig(vim.g.live_preview_options or {})
+		payload.config.general = payload.config.general or {} -- enable local files serving
+		payload.config.general.serveFileDir = payload.config.general.serveFileDir or false -- enable local files serving
+	else
+		payload.config = payload.config or {}
+		payload.config.general = payload.config.general or {}
+		payload.config.general.serveFileDir = (vim.g.live_preview_options and 
+		vim.g.live_preview_options.general and vim.g.live_preview_options.general.serveFileDir)or false
 	end
 	local encode = (vim.json and vim.json.encode) or vim.fn.json_encode
 	local ok, encoded = pcall(encode, payload)

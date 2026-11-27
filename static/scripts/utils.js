@@ -33,6 +33,55 @@ export function appendInlinedScripts(cfg) {
 	});
 }
 
+export function rewriteRelativeUrls(root,cfg){
+	if (!cfg?.general?.serveFileDir) return;
+	const prefix = "/preview/";
+	root.querySelectorAll("img, a").forEach((elem) => {
+		const attr = elem.tagName.toLowerCase() === "img" ? "src" : "href";
+		const val = elem.getAttribute(attr);
+		if (!val) return;
+		if (
+			/^(https?:)?\/\//i.test(val) ||
+			/^[a-z][a-z0-9+.-]*:/i.test(val) ||
+			val.startsWith("/") ||
+			val.startsWith("#") ||
+			val.startsWith("?")
+		) return;
+		const rel = val.replace(/^\.\//,"");
+		elem.setAttribute(attr,prefix+rel);
+	});
+	const svgImages =root.querySelectorAll("svg image, svg image[xlink\\:href]");
+	svgImages.forEach(img => {
+		const attr = img.tagName.toLowerCase() === "image"?"href":"href";
+		const val = img.getAttribute(attr);
+		if(!val)return;
+		if (
+			/^(https?:)?\/\//i.test(val) ||
+			/^[a-z][a-z0-9+.-]*:/i.test(val) ||
+			val.startsWith("/") ||
+			val.startsWith("#") ||
+			val.startsWith("?")
+		) return;
+		const rel = val.replace(/^\.\//,"");
+		img.setAttribute(attr,prefix+rel);
+	});
+	const svgUses = root.querySelectorAll("svg use[href], svg use[xlink\\:href]");
+	svgUses.forEach(use => {
+		const hrefAttr = use.getAttribute("href") || use.getAttribute("xlink\\:href");
+		const val = hrefAttr;
+		if (!val) return;
+		if (
+			/^(https?:)?\/\//i.test(val) ||
+			/^[a-z][a-z0-9+.-]*:/i.test(val) ||
+			val.startsWith("/") ||
+			val.startsWith("#") ||
+			val.startsWith("?")
+		) return;
+		const rel = val.replace(/^\.\//, "");
+		use.setAttribute(hrefAttr, prefix + rel);
+	});
+}
+
 export function smoothScrollTo(data) {
 	if (!Array.isArray(data.cursor)) return;
 	const line = data.cursor[0];
