@@ -174,16 +174,16 @@ The following libraries are included in `static/libs`. Setup your own libraries 
 | Library                                                               | Version |
 |-----------------------------------------------------------------------|---------|
 | [d2.js](https://github.com/terrastruct/d2/tree/master/d2js)           | 0.3.0  |
-| [chart.js](https://github.com/chartjs/Chart.js)                       | 4.6.3   |
-| [highlight.js](https://github.com/highlightjs/highlight.js)           | 11.12.0 |
-| [katex](https://github.com/KaTeX/KaTeX)                               | 0.19.1  |
-| [markdown-it](https://github.com/markdown-it/markdown-it)             | 15.0.3  |
-| [mermaid.js](https://github.com/mermaid-js/mermaid)                   | 12.4.1 |
+| [chart.js](https://github.com/chartjs/Chart.js)                       | 4.6.4   |
+| [highlight.js](https://github.com/highlightjs/highlight.js)           | 11.13.0 |
+| [katex](https://github.com/KaTeX/KaTeX)                               | 0.19.4  |
+| [markdown-it](https://github.com/markdown-it/markdown-it)             | 15.2.2  |
+| [mermaid.js](https://github.com/mermaid-js/mermaid)                   | 13.0.0 |
 | [pele.js](https://github.com/obsidianmd/pele)                         | 1.13.0 |
 | [plantuml-encoder](https://github.com/markushedvall/plantuml-encoder) | 1.4.0   |
 | [textile.js](https://github.com/borgar/textile-js)                    | 2.1.1   |
 | [tikz.js](https://https://github.com/hostmyapps-git/tikz.js)          | 0.1.0   |
-| [viz-js](https://github.com/mdaines/viz-js)                           | 3.31.0  |
+| [viz-js](https://github.com/mdaines/viz-js)                           | 3.32.0  |
 
 ### Iconpacks
 
@@ -194,6 +194,6 @@ The following iconpacks are included in `static/iconpacks`. Setup your own iconp
 | [affinity](https://github.com/ecceman/affinity)| 2025-10-14 |
 | [@iconify-json/fa6-solid](https://icon-sets.iconify.design/fa6-solid/) | 1.2.4 |
 | [@iconify-json/logos](https://icon-sets.iconify.design/logos/) | 1.2.21 |
-| [@iconify-json/lucide](https://icon-sets.iconify.design/lucide/) | 1.2.165 |
-| [@iconify-json/tabler](https://icon-sets.iconify.design/tabler/) | 1.2.49 |
+| [@iconify-json/lucide](https://icon-sets.iconify.design/lucide/) | 1.2.170 |
+| [@iconify-json/tabler](https://icon-sets.iconify.design/tabler/) | 1.2.55 |
 
