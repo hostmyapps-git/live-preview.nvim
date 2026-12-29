@@ -173,7 +173,7 @@ The following libraries are included in `static/libs`. Setup your own libraries 
 
 | Library                                                               | Version |
 |-----------------------------------------------------------------------|---------|
-| [d2.js](https://github.com/terrastruct/d2/tree/master/d2js)           | 0.3.0  |
+| [d2.js](https://github.com/terrastruct/d2/tree/master/d2js)           | 0.5.1  |
 | [chart.js](https://github.com/chartjs/Chart.js)                       | 4.6.4   |
 | [highlight.js](https://github.com/highlightjs/highlight.js)           | 11.13.0 |
 | [katex](https://github.com/KaTeX/KaTeX)                               | 0.19.4  |
