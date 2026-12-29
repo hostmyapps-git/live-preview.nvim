@@ -1,4 +1,5 @@
 import { bootstrapLibraries } from "./bootstrap.js";
+import mermaid from "../libs/mermaid.js/mermaid-max.esm.min.mjs";
 import { connectWebSocket } from "./websocket.js";
 import { renderContent } from "./render/base.js";
 import { postProcessDocument } from "./render/pipeline.js";
@@ -109,5 +110,6 @@ export async function handleMessage(data) {
 	}
 }
 
+window.mermaid = mermaid;
 // Start WebSocket
 connectWebSocket(handleMessage);

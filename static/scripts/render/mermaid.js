@@ -1,5 +1,27 @@
 let mermaidInitialized = false;
 
+function normalizeIconPack(pack) {
+	for (const icon of Object.values(pack.icons || pack)) {
+		if (typeof icon?.body !== "string") continue;
+		const svg = icon.body.trim().match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>$/i);
+		if (!svg) continue;
+
+		// Iconify expects SVG contents and numeric dimensions, without an outer viewport.
+		const [, attributes, body] = svg;
+		const viewBox = attributes.match(/\bviewBox\s*=\s*(["'])(.*?)\1/i)?.[2] || icon.viewBox;
+		const bounds = viewBox?.trim().split(/[\s,]+/).map(Number);
+		if (bounds?.length === 4 && bounds.every(Number.isFinite) && bounds[2] > 0 && bounds[3] > 0) {
+			const [x, y, width, height] = bounds;
+			icon.width = width;
+			icon.height = height;
+			icon.body = x || y ? `<g transform="translate(${-x} ${-y})">${body}</g>` : body;
+		} else {
+			icon.body = body;
+		}
+	}
+	return pack;
+}
+
 export async function loadMermaidIconPacks(cfg) {
 	const packs = [];
 	const added = new Set();
@@ -26,9 +48,8 @@ export async function loadMermaidIconPacks(cfg) {
 					const res = await fetch(json.path);
 					if (!res.ok) throw new Error(`HTTP ${res.status}`);
 					const data = await res.json();
-					console.log(data);
 					console.log(`✅ Loaded ${json.name}:`, Object.keys(data.icons || data).length, "icons");
-					return data;
+					return normalizeIconPack(data);
 				} catch (err) {
 					console.error(`❌ Failed to load iconpack ${json.name}:`, err);
 					return {};
@@ -45,33 +66,12 @@ export async function loadMermaidIconPacks(cfg) {
 		}
 		console.log("📦 Using inlined iconpack:", inline.name);
 		try {
-			console.log(inline.name, inline);
-			const parsed = JSON.parse(inline.content);
-			const icons = parsed.icons || parsed;
-			for (const [name, icon] of Object.entries(icons)) {
-				console.log(icon);
-				const w = icon.width || parsed.width || 24;
-				const h = icon.height || parsed.height || 24;
-				icon.width = String(w);
-				icon.height = String(h);
-				if (!icon.viewBox) icon.viewBox = `0 0 ${w} ${h}`;
-				console.log(icon.width, icon.height, icon.viewBox);
-			}
+			const parsed = normalizeIconPack(JSON.parse(inline.content));
 			const iconCount = Object.keys(parsed.icons || parsed).length;
 			console.log(`✅ Parsed inline pack "${inline.name}" with ${iconCount} icons`);
 			packs.push({
 				name: inline.name,
-				loader: async () => { 
-					try {
-						const data = await Promise.resolve(parsed); 
-						console.log(data);
-						console.log(`✅ Loaded ${data.prefix || inline.name}:`, Object.keys(data.icons || data).length, "icons");
-						return data; 
-					} catch (err) {
-						console.error(`❌ Failed to load iconpack ${inline.name}:`, err);
-						return {};
-					}
-				}
+				loader: async () => parsed
 			});
 			added.add(inline.name);
 		} catch (err) {

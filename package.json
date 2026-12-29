@@ -7,6 +7,7 @@
     "@iconify-json/lucide": "^1.2.170",
     "@iconify-json/tabler": "^1.2.55",
     "@mermaid-js/mermaid-cli": "^12.2.0",
+    "@mermaid-js/mermaid-max": "^13.0.0",
     "@tabler/icons": "^3.64.0",
     "@viz-js/lang-dot": "^1.0.6",
     "@viz-js/viz": "^3.32.0",
